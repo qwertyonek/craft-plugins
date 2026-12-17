@@ -1,9 +1,9 @@
 # Craft Plugins Architecture & Optimizations
 
 ## Repositories & Build
-- `craft-plugins`: `<repo-root>/craft-plugins` (10 plug-ins, v1.1.0 released)
+- `craft-plugins`: `<repo-root>/craft-plugins` (11 plug-ins, v1.2.0 released)
 - `dev/effectcraft`: `<repo-root>/effectcraft`
-- Target wasm binaries: `dist/*.wasm`; host loads from `~/.config/effectcraft/Plug-ins/`
+- Target wasm binaries: `dist/*.wasm`; host loads from the EffectCraft `Plug-ins/` directory
 - Skill with the full workflow: `wasm-pixel-plugins` (harness in its `scripts/plugin_harness.js`).
 
 ## ABI v1 layout (easy to get wrong in a harness)
@@ -37,5 +37,8 @@ One frame + time + scale only: no glyphs/ranges (per-character text animation im
 - #2 text animation -> explained limits, shipped craft-reveal, comment added.
 - #3 S_BlurMoCurves -> shipped craft-motion-blur-curves, comment added, awaiting feedback.
 
+## 6. Craft Time Echo (org.craftplugins.timeecho) — new in v1.2.0
+Single-frame curved motion echoes and speed-ramp trails: length, direction, curvature, 2–16 echoes, blend/echo modes, decay, mix with original, mirror/clamp/transparent edges. EffectCraft API v1 supplies only the current frame, so this is not optical-flow retiming. Seven behavior tests cover passthrough, constant frames, phase/centroid, direction, HDR/alpha safety, downsampled frames and single-pixel input.
+
 ## Repo housekeeping
-`scripts/Craft Composer.jsx` (AE ExtendScript panel, unrelated to EffectCraft) deliberately left untracked.
+`scripts/Craft Composer.jsx` (AE ExtendScript panel, unrelated to EffectCraft) is committed as an experimental, host-specific companion; keep it separate from EffectCraft plugin release claims.
