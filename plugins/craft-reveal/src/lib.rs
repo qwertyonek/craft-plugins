@@ -14,11 +14,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.reveal",
   "name": "Craft Reveal",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Animated reveal, wipe and typewriter-style build with soft edges and cursor.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "reveal", "name": "Reveal Amount (%)", "type": "slider", "default": 100.0, "min": 0.0, "max": 100.0, "sliderMax": 100.0, "decimals": 0},
     {"id": "direction", "name": "Direction", "type": "popup", "options": ["Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", "Diagonal", "Radial (Center Out)"], "default": 0},
     {"id": "softness", "name": "Edge Softness (px)", "type": "slider", "default": 24.0, "min": 0.0, "max": 300.0, "sliderMax": 120.0, "decimals": 0},
@@ -80,9 +80,8 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
     render_frame(
         px_slice,
@@ -214,13 +213,13 @@ pub fn render_frame(
                 // A bar (or ring, for radial) riding the reveal front.
                 let dist = (d_eff - edge).abs() / cursor_sigma;
                 let spark = (-dist * dist).exp() * cursor_glow;
-                let base = if invert { 1.0 - mask } else { mask };
-                let boost = spark * 0.5 * (0.15 + 0.85 * base);
+                let visible_mask = if invert { 1.0 - mask } else { mask };
+                let boost = spark * 0.5 * (0.15 + 0.85 * visible_mask);
                 px[row_idx + x] = [
-                    (c[0] * mask + boost).min(f32::MAX),
-                    (c[1] * mask + boost).min(f32::MAX),
-                    (c[2] * mask + boost).min(f32::MAX),
-                    (c[3] * mask + boost * 0.25).clamp(0.0, 1.0),
+                    (c[0] * visible_mask + boost).min(f32::MAX),
+                    (c[1] * visible_mask + boost).min(f32::MAX),
+                    (c[2] * visible_mask + boost).min(f32::MAX),
+                    (c[3] * visible_mask + boost * 0.25).clamp(0.0, 1.0),
                 ];
                 mask = -1.0; // already written
             }
@@ -253,7 +252,9 @@ mod tests {
 
     fn params(reveal: f64, direction: f64, softness: f64, style: f64) -> Vec<f64> {
         // about, reveal, direction, softness, style, block, cursor, cursor_width, glow, invert
-        vec![0.0, reveal, direction, softness, style, 8.0, 0.0, 3.0, 1.0, 0.0]
+        vec![
+            0.0, reveal, direction, softness, style, 8.0, 0.0, 3.0, 1.0, 0.0,
+        ]
     }
 
     fn solid() -> Vec<[f32; 4]> {
@@ -304,7 +305,10 @@ mod tests {
             let p = params(amount, 0.0, 0.0, 0.0);
             assert_eq!(render_frame(&mut px, W, H, &p, 0.0, 1.0), 0);
             let c = coverage(&px);
-            assert!(c > last, "amount {amount}: coverage {c:.3} did not grow from {last:.3}");
+            assert!(
+                c > last,
+                "amount {amount}: coverage {c:.3} did not grow from {last:.3}"
+            );
             last = c;
         }
         assert!((last - 1.0).abs() < 1e-3);
@@ -318,10 +322,22 @@ mod tests {
         let p_r = params(25.0, 1.0, 0.0, 0.0); // Right to Left
         assert_eq!(render_frame(&mut left, W, H, &p_l, 0.0, 1.0), 0);
         assert_eq!(render_frame(&mut right, W, H, &p_r, 0.0, 1.0), 0);
-        assert!(left[(H / 2) * W][3] > 0.9, "Left to Right should keep the left edge");
-        assert!(left[(H / 2) * W + W - 1][3] < 0.1, "Left to Right should clear the right edge");
-        assert!(right[(H / 2) * W + W - 1][3] > 0.9, "Right to Left should keep the right edge");
-        assert!(right[(H / 2) * W][3] < 0.1, "Right to Left should clear the left edge");
+        assert!(
+            left[(H / 2) * W][3] > 0.9,
+            "Left to Right should keep the left edge"
+        );
+        assert!(
+            left[(H / 2) * W + W - 1][3] < 0.1,
+            "Left to Right should clear the right edge"
+        );
+        assert!(
+            right[(H / 2) * W + W - 1][3] > 0.9,
+            "Right to Left should keep the right edge"
+        );
+        assert!(
+            right[(H / 2) * W][3] < 0.1,
+            "Right to Left should clear the left edge"
+        );
     }
 
     /// The "lines" build has to quantise: within one 8 px band the mask is identical,
@@ -346,7 +362,10 @@ mod tests {
                 smooth_changes += 1;
             }
         }
-        assert_eq!(stepped_changes, 1, "one band edge expected, got {stepped_changes}");
+        assert_eq!(
+            stepped_changes, 1,
+            "one band edge expected, got {stepped_changes}"
+        );
         assert!(
             smooth_changes > 3,
             "a soft smooth wipe should ramp over several rows, changed {smooth_changes}"
@@ -365,7 +384,10 @@ mod tests {
         assert_eq!(render_frame(&mut normal, W, H, &p, 0.0, 1.0), 0);
         assert_eq!(render_frame(&mut inverted, W, H, &p_inv, 0.0, 1.0), 0);
         let (a, b) = (coverage(&normal), coverage(&inverted));
-        assert!((a + b - 1.0).abs() < 0.02, "coverage {a:.3} + {b:.3} should be 1");
+        assert!(
+            (a + b - 1.0).abs() < 0.02,
+            "coverage {a:.3} + {b:.3} should be 1"
+        );
     }
 
     #[test]
@@ -381,8 +403,29 @@ mod tests {
                 a > 0.05 && a < 0.95
             })
             .count();
-        assert!(partial >= 2, "soft edge produced no partial pixels: {partial}");
+        assert!(
+            partial >= 2,
+            "soft edge produced no partial pixels: {partial}"
+        );
         assert!(px[mid * W][3] > 0.99);
         assert!(px[mid * W + W - 1][3] < 0.01);
+    }
+
+    #[test]
+    fn inverted_cursor_uses_inverted_mask_away_from_front() {
+        let mut without_cursor = solid();
+        let mut with_cursor = solid();
+        let mut p_off = params(30.0, 0.0, 0.0, 0.0);
+        p_off[6] = 0.0;
+        p_off[9] = 1.0;
+        let mut p_on = p_off.clone();
+        p_on[6] = 1.0;
+        p_on[8] = 1.0;
+
+        assert_eq!(render_frame(&mut without_cursor, W, H, &p_off, 0.0, 1.0), 0);
+        assert_eq!(render_frame(&mut with_cursor, W, H, &p_on, 0.0, 1.0), 0);
+        for channel in 0..4 {
+            assert!((with_cursor[0][channel] - without_cursor[0][channel]).abs() < 1e-5);
+        }
     }
 }

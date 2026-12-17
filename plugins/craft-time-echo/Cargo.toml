@@ -1,0 +1,12 @@
+[package]
+name = "craft-time-echo"
+version.workspace = true
+edition = "2024"
+authors = ["qwertyonek"]
+license = "MIT"
+description = "Curved motion echo and centered frame blending for EffectCraft"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]

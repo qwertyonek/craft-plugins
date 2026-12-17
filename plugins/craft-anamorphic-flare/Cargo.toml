@@ -1,6 +1,6 @@
 [package]
 name = "craft-anamorphic-flare"
-version = "1.0.0"
+version.workspace = true
 edition = "2024"
 authors = ["qwertyonek"]
 description = "Cinematic anamorphic streaks, horizontal optical lens flares & spectral chromatic rays for EffectCraft."

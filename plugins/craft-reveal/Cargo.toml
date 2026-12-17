@@ -1,6 +1,6 @@
 [package]
 name = "craft-reveal"
-version = "1.0.0"
+version.workspace = true
 edition = "2024"
 authors = ["qwertyonek"]
 description = "Animated reveal, wipe and typewriter-style build for EffectCraft layers."

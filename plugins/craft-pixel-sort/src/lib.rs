@@ -1,3 +1,9 @@
+#![allow(
+    clippy::too_many_arguments,
+    clippy::needless_range_loop,
+    clippy::explicit_counter_loop
+)] // Hot kernels use explicit indices.
+
 //! CraftPixelSort: High-performance directional pixel sorting glitch for EffectCraft.
 //! Thresholded sorting by Luminance, Saturation, or Hue along horizontal, vertical, or arbitrary angles.
 //!
@@ -10,11 +16,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.pixelsort",
   "name": "Craft Pixel Sort",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Directional pixel sorting glitch by luminance, hue & saturation.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "mode", "name": "Direction Mode", "type": "popup", "options": ["Horizontal (Left to Right)", "Vertical (Top to Bottom)", "Diagonal (45 Degrees)", "Reverse Horizontal", "Reverse Vertical"], "default": 0},
     {"id": "sort_by", "name": "Sort Metric", "type": "popup", "options": ["Luminance (Brightness)", "Color Saturation", "Hue (Color Tone)", "Max Channel (RGB)"], "default": 0},
     {"id": "threshold_low", "name": "Threshold Min", "type": "slider", "default": 0.25, "min": 0.0, "max": 1.0, "sliderMax": 1.0, "decimals": 2},
@@ -29,6 +35,7 @@ const MANIFEST: &str = r#"{
 thread_local! {
     static BUF: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
     static SCRATCH_KEYS: RefCell<Vec<(f32, [f32; 4])>> = const { RefCell::new(Vec::new()) };
+    static SCRATCH_ORIGINAL: RefCell<Vec<[f32; 4]>> = const { RefCell::new(Vec::new()) };
 }
 
 #[unsafe(no_mangle)]
@@ -76,11 +83,17 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
-    render_frame(px_slice, width as usize, height as usize, p_slice, time, scale)
+    render_frame(
+        px_slice,
+        width as usize,
+        height as usize,
+        p_slice,
+        time,
+        scale,
+    )
 }
 
 pub fn render_frame(
@@ -158,7 +171,7 @@ fn get_metric(c: [f32; 4], sort_by: u32) -> f32 {
             if delta < 1e-4 {
                 0.0
             } else if (max - c[0]).abs() < 1e-5 {
-                (((c[1] - c[2]) / delta) % 6.0) / 6.0
+                ((c[1] - c[2]) / delta).rem_euclid(6.0) / 6.0
             } else if (max - c[1]).abs() < 1e-5 {
                 (((c[2] - c[0]) / delta) + 2.0) / 6.0
             } else {
@@ -191,6 +204,17 @@ fn render_pixel_sort_zero_alloc(
     blend: f32,
 ) {
     let t_seed = ((time as f32 * 60.0).floor() as u32).wrapping_mul(1999);
+    let total_pixels = w * h;
+    let needs_blend = blend < 0.999;
+    if needs_blend {
+        SCRATCH_ORIGINAL.with(|original| {
+            let mut original = original.borrow_mut();
+            if original.len() < total_pixels {
+                original.resize(total_pixels, [0.0; 4]);
+            }
+            original[..total_pixels].copy_from_slice(&px[..total_pixels]);
+        });
+    }
 
     SCRATCH_KEYS.with(|sk| {
         let mut keys_buf = sk.borrow_mut();
@@ -299,9 +323,16 @@ fn render_pixel_sort_zero_alloc(
             }
         }
 
-        // Final blend if < 1.0
-        if blend < 0.999 {
-            // Blending with original is handled if needed
+        if needs_blend {
+            SCRATCH_ORIGINAL.with(|original| {
+                let original = original.borrow();
+                let inv_blend = 1.0 - blend;
+                for (dst, src) in px.iter_mut().zip(original[..total_pixels].iter()) {
+                    for channel in 0..4 {
+                        dst[channel] = src[channel] * inv_blend + dst[channel] * blend;
+                    }
+                }
+            });
         }
     });
 }
@@ -347,26 +378,26 @@ fn sort_1d_span(
                 streak_len += 1;
                 if streak_len >= max_streak {
                     // Flush streak
-                    sort_segment(&mut line[streak_start..=i], reverse, keys);
+                    sort_segment(&mut line[streak_start..=i], reverse, sort_by, keys);
                     in_streak = false;
                 }
             }
         } else if in_streak {
             // End of streak
             if streak_len > 1 {
-                sort_segment(&mut line[streak_start..i], reverse, keys);
+                sort_segment(&mut line[streak_start..i], reverse, sort_by, keys);
             }
             in_streak = false;
         }
     }
 
     if in_streak && streak_len > 1 {
-        sort_segment(&mut line[streak_start..len], reverse, keys);
+        sort_segment(&mut line[streak_start..len], reverse, sort_by, keys);
     }
 }
 
 #[inline(always)]
-fn sort_segment(seg: &mut [[f32; 4]], reverse: bool, keys: &mut [(f32, [f32; 4])]) {
+fn sort_segment(seg: &mut [[f32; 4]], reverse: bool, sort_by: u32, keys: &mut [(f32, [f32; 4])]) {
     let n = seg.len();
     if n <= 1 {
         return;
@@ -374,8 +405,7 @@ fn sort_segment(seg: &mut [[f32; 4]], reverse: bool, keys: &mut [(f32, [f32; 4])
 
     let k_slice = &mut keys[..n];
     for (i, p) in seg.iter().enumerate() {
-        let luma = p[0] * 0.2126 + p[1] * 0.7152 + p[2] * 0.0722;
-        k_slice[i] = (luma, *p);
+        k_slice[i] = (get_metric(*p, sort_by), *p);
     }
 
     if reverse {
@@ -396,4 +426,67 @@ fn pseudo_rand(n: u32) -> f32 {
     x = (x ^ (x >> 16)).wrapping_mul(0x7feb352d);
     x = x ^ (x >> 15);
     ((x & 0xffff) as f32) * (1.0 / 65535.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn params(sort_by: f64, blend: f64) -> [f64; 9] {
+        [
+            0.0, // about
+            0.0, // horizontal
+            sort_by, 0.0, // threshold low
+            1.0, // threshold high
+            0.0, // invert threshold
+            100.0, 0.0, // randomness
+            blend,
+        ]
+    }
+
+    #[test]
+    fn blend_mixes_sorted_pixels_with_original() {
+        let original = [
+            [0.8, 0.0, 0.0, 1.0],
+            [0.2, 0.2, 0.2, 1.0],
+            [0.1, 0.1, 0.1, 1.0],
+        ];
+        let mut full = original;
+        assert_eq!(
+            render_frame(&mut full, 3, 1, &params(0.0, 1.0), 0.0, 1.0),
+            0
+        );
+
+        let mut mixed = original;
+        assert_eq!(
+            render_frame(&mut mixed, 3, 1, &params(0.0, 0.5), 0.0, 1.0),
+            0
+        );
+        for ((actual, before), sorted) in mixed.iter().zip(original.iter()).zip(full.iter()) {
+            for channel in 0..4 {
+                let expected = before[channel] * 0.5 + sorted[channel] * 0.5;
+                assert!((actual[channel] - expected).abs() < 1e-5);
+            }
+        }
+    }
+
+    #[test]
+    fn saturation_sort_uses_saturation_order() {
+        let red = [0.8, 0.0, 0.0, 1.0];
+        let gray = [0.3, 0.3, 0.3, 1.0];
+        let mut pixels = [red, gray]; // Red has lower luma, gray has lower saturation.
+        assert_eq!(
+            render_frame(&mut pixels, 2, 1, &params(1.0, 1.0), 0.0, 1.0),
+            0
+        );
+        assert_eq!(pixels, [gray, red]);
+    }
+
+    #[test]
+    fn hue_is_wrapped_into_unit_range() {
+        let red_with_cyan_tint = [1.0, 0.2, 0.8, 1.0];
+        let hue = get_metric(red_with_cyan_tint, 2);
+        assert!((0.0..=1.0).contains(&hue));
+        assert!((hue - 0.875).abs() < 1e-5);
+    }
 }

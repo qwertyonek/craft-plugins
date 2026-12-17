@@ -41,16 +41,17 @@ Inspired by industry-standard After Effects plugins (*Deep Glow*, *Quick Chromat
 
 | Plugin | Architecture | Size | Latest Release | Direct Download |
 | :--- | :---: | :---: | :---: | :--- |
-| **Craft Glow** | WASM API v1 | `32 KB` | `v1.0.0` | [⬇️ **Download `craft_glow.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_glow.wasm) |
-| **Craft Chromatic** | WASM API v1 | `37 KB` | `v1.0.0` | [⬇️ **Download `craft_chromatic.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_chromatic.wasm) |
-| **Craft Camera Shake** | WASM API v1 | `40 KB` | `v1.0.0` | [⬇️ **Download `craft_camera_shake.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_camera_shake.wasm) |
-| **Craft Displacer** | WASM API v1 | `42 KB` | `v1.0.0` | [⬇️ **Download `craft_displacer.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_displacer.wasm) |
-| **Craft Halftone & Dither** | WASM API v1 | `41 KB` | `v1.0.1` | [⬇️ **Download `craft_halftone_dither.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_halftone_dither.wasm) |
-| **Craft VHS Glitch** | WASM API v1 | `42 KB` | `v1.0.0` | [⬇️ **Download `craft_vhs_glitch.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_vhs_glitch.wasm) |
-| **Craft Pixel Sort** | WASM API v1 | `48 KB` | `v1.0.0` | [⬇️ **Download `craft_pixel_sort.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_pixel_sort.wasm) |
-| **Craft Anamorphic Flare** | WASM API v1 | `39 KB` | `v1.0.0` | [⬇️ **Download `craft_anamorphic_flare.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_anamorphic_flare.wasm) |
-| **Craft Motion Blur Curves** | WASM API v1 | `44 KB` | `v1.0.0` | [⬇️ **Download `craft_motion_blur_curves.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_motion_blur_curves.wasm) |
-| **Craft Reveal** | WASM API v1 | `29 KB` | `v1.0.0` | [⬇️ **Download `craft_reveal.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_reveal.wasm) |
+| **Craft Glow** | WASM API v1 | `32 KB` | `v1.2.0` | [⬇️ **Download `craft_glow.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_glow.wasm) |
+| **Craft Chromatic** | WASM API v1 | `37 KB` | `v1.2.0` | [⬇️ **Download `craft_chromatic.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_chromatic.wasm) |
+| **Craft Camera Shake** | WASM API v1 | `40 KB` | `v1.2.0` | [⬇️ **Download `craft_camera_shake.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_camera_shake.wasm) |
+| **Craft Displacer** | WASM API v1 | `43 KB` | `v1.2.0` | [⬇️ **Download `craft_displacer.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_displacer.wasm) |
+| **Craft Halftone & Dither** | WASM API v1 | `41 KB` | `v1.2.0` | [⬇️ **Download `craft_halftone_dither.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_halftone_dither.wasm) |
+| **Craft VHS Glitch** | WASM API v1 | `42 KB` | `v1.2.0` | [⬇️ **Download `craft_vhs_glitch.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_vhs_glitch.wasm) |
+| **Craft Pixel Sort** | WASM API v1 | `51 KB` | `v1.2.0` | [⬇️ **Download `craft_pixel_sort.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_pixel_sort.wasm) |
+| **Craft Anamorphic Flare** | WASM API v1 | `39 KB` | `v1.2.0` | [⬇️ **Download `craft_anamorphic_flare.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_anamorphic_flare.wasm) |
+| **Craft Motion Blur Curves** | WASM API v1 | `44 KB` | `v1.2.0` | [⬇️ **Download `craft_motion_blur_curves.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_motion_blur_curves.wasm) |
+| **Craft Reveal** | WASM API v1 | `29 KB` | `v1.2.0` | [⬇️ **Download `craft_reveal.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_reveal.wasm) |
+| **Craft Time Echo** | WASM API v1 | `34 KB` | `v1.2.0` | [⬇️ **Download `craft_time_echo.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_time_echo.wasm) |
 
 ---
 
@@ -69,6 +70,7 @@ Inspired by industry-standard After Effects plugins (*Deep Glow*, *Quick Chromat
 | **`craft-anamorphic-flare`** | *Starglow / Anamorphic* | `by qwertyonek` | ✅ `Ready` | Hollywood anamorphic streaks, 3-octave exponential diffusion, spectral chromatic prism, sci-fi & gold presets. |
 | **`craft-motion-blur-curves`** | *Sapphire S_BlurMoCurves* | `by qwertyonek` | ✅ `Ready` | Arc accumulation blur — direction, curvature, taper, linear/gaussian/center falloff, 8–64 samples, mirror/clamp/transparent edges, sample jitter. |
 | **`craft-reveal`** | *Typewriter / Build* | `by qwertyonek` | ✅ `Ready` | Animated reveal and wipe with a soft edge, line- or block-quantised stepping (reads as a build, not a wipe), radial mode, and a cursor riding the front. |
+| **`craft-time-echo`** | *Twixtor-style trails* | `by qwertyonek` | 🧪 `Single-frame` | Curved motion echoes, centered frame blending, speed-ramp decay and tap-budget downsampling. Uses the current frame; true optical-flow interpolation requires temporal frame access. |
 
 ---
 
@@ -94,6 +96,8 @@ flowchart LR
 - Pixels are stored in row-major **Premultiplied RGBA `f32`** (`[r, g, b, a]`).
 - Channels: `0.0` .. `1.0` (can exceed `1.0` in 32-bpc HDR compositions).
 - Un-premultiply before nonlinear operations: `rgb = c[0..3] / a`, then re-premultiply upon output: `c[0..3] = rgb * a`.
+
+> **Craft Time Echo scope:** EffectCraft API v1 supplies one frame. Time Echo creates motion trails and centered blends along an artist-controlled path; it does not perform optical-flow interpolation between adjacent frames.
 
 ---
 
@@ -136,6 +140,19 @@ Compiled `.wasm` artifacts will be located in:
 ```text
 target/wasm32-unknown-unknown/release/*.wasm
 ```
+
+### Validate and Test
+
+```bash
+python3 scripts/verify_manifests.py
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+### Companion Script (experimental)
+
+`scripts/Craft Composer.jsx` is a separate ScriptUI panel for layer alignment, stagger, expressions and typography presets. It depends on host-specific `app.run` commands and is not covered by the WASM build; validate it inside EffectCraft before release.
 
 ---
 

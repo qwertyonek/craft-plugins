@@ -1,3 +1,5 @@
+#![allow(clippy::too_many_arguments, clippy::needless_range_loop)] // Hot kernels use explicit indices.
+
 //! CraftCameraShake: Cinematic organic handheld camera shake and impact trauma.
 //! Procedural multi-octave gradient noise with subpixel translation, rotation, auto-scale, and motion blur.
 //!
@@ -10,11 +12,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.shake",
   "name": "Craft Camera Shake",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Cinematic organic handheld camera shake, micro-jitter & impact trauma.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "amplitude", "name": "Shake Amplitude", "type": "slider", "default": 15.0, "min": 0.0, "max": 100.0, "sliderMax": 50.0, "decimals": 1},
     {"id": "frequency", "name": "Frequency (Hz)", "type": "slider", "default": 3.0, "min": 0.1, "max": 25.0, "sliderMax": 15.0, "decimals": 1},
     {"id": "rotation", "name": "Rotational Shake", "type": "slider", "default": 2.0, "min": 0.0, "max": 30.0, "sliderMax": 15.0, "decimals": 2},
@@ -77,11 +79,17 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
-    render_frame(px_slice, width as usize, height as usize, p_slice, time, scale)
+    render_frame(
+        px_slice,
+        width as usize,
+        height as usize,
+        p_slice,
+        time,
+        scale,
+    )
 }
 
 pub fn render_frame(
@@ -181,10 +189,14 @@ fn multi_octave_noise(t: f32, seed_offset: f32, octaves: usize) -> f32 {
         val += smooth_noise_1d(t * freq, octave_seed) * amp;
         total_amp += amp;
         freq *= 2.15; // Non-harmonic lacunarity
-        amp *= 0.5;   // Persistence
+        amp *= 0.5; // Persistence
     }
 
-    if total_amp > 0.0 { val / total_amp } else { 0.0 }
+    if total_amp > 0.0 {
+        val / total_amp
+    } else {
+        0.0
+    }
 }
 
 struct Transform2D {
@@ -290,11 +302,46 @@ fn render_shake_zero_alloc(
         };
 
         let mut transforms = [
-            Transform2D { cos_theta: 1.0, sin_theta: 0.0, tx: 0.0, ty: 0.0, cx: 0.0, cy: 0.0 },
-            Transform2D { cos_theta: 1.0, sin_theta: 0.0, tx: 0.0, ty: 0.0, cx: 0.0, cy: 0.0 },
-            Transform2D { cos_theta: 1.0, sin_theta: 0.0, tx: 0.0, ty: 0.0, cx: 0.0, cy: 0.0 },
-            Transform2D { cos_theta: 1.0, sin_theta: 0.0, tx: 0.0, ty: 0.0, cx: 0.0, cy: 0.0 },
-            Transform2D { cos_theta: 1.0, sin_theta: 0.0, tx: 0.0, ty: 0.0, cx: 0.0, cy: 0.0 },
+            Transform2D {
+                cos_theta: 1.0,
+                sin_theta: 0.0,
+                tx: 0.0,
+                ty: 0.0,
+                cx: 0.0,
+                cy: 0.0,
+            },
+            Transform2D {
+                cos_theta: 1.0,
+                sin_theta: 0.0,
+                tx: 0.0,
+                ty: 0.0,
+                cx: 0.0,
+                cy: 0.0,
+            },
+            Transform2D {
+                cos_theta: 1.0,
+                sin_theta: 0.0,
+                tx: 0.0,
+                ty: 0.0,
+                cx: 0.0,
+                cy: 0.0,
+            },
+            Transform2D {
+                cos_theta: 1.0,
+                sin_theta: 0.0,
+                tx: 0.0,
+                ty: 0.0,
+                cx: 0.0,
+                cy: 0.0,
+            },
+            Transform2D {
+                cos_theta: 1.0,
+                sin_theta: 0.0,
+                tx: 0.0,
+                ty: 0.0,
+                cx: 0.0,
+                cy: 0.0,
+            },
         ];
 
         for i in 0..num_samples {
@@ -399,8 +446,12 @@ fn sample_bilinear(
                 // Mirror (Reflect)
                 let m = (max_val * 2) as i32;
                 let mut c = coord % m;
-                if c < 0 { c += m; }
-                if c > max_val as i32 { c = m - c; }
+                if c < 0 {
+                    c += m;
+                }
+                if c > max_val as i32 {
+                    c = m - c;
+                }
                 Some(c as usize)
             }
             1 => {
@@ -441,4 +492,37 @@ fn sample_bilinear(
         p00[2] * w00 + p10[2] * w10 + p01[2] * w01 + p11[2] * w11,
         p00[3] * w00 + p10[3] * w10 + p01[3] * w01 + p11[3] * w11,
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn params(amplitude: f64, wrap_mode: f64) -> [f64; 10] {
+        [
+            0.0, amplitude, 3.0, 2.0, 3.0, 1337.0, 1.0, 180.0, wrap_mode, 1.0,
+        ]
+    }
+
+    #[test]
+    fn zero_shake_is_identity() {
+        let mut pixels = [[0.2, 0.4, 0.6, 0.8]; 16 * 16];
+        let before = pixels;
+        let mut p = params(0.0, 0.0);
+        p[3] = 0.0;
+        assert_eq!(render_frame(&mut pixels, 16, 16, &p, 1.0, 1.0), 0);
+        assert_eq!(pixels, before);
+    }
+
+    #[test]
+    fn constant_frame_stays_constant_with_mirror_and_clamp() {
+        for wrap_mode in [0.0, 1.0] {
+            let mut pixels = [[0.4, 0.4, 0.4, 1.0]; 16 * 16];
+            let p = params(8.0, wrap_mode);
+            assert_eq!(render_frame(&mut pixels, 16, 16, &p, 1.0, 1.0), 0);
+            for c in pixels {
+                assert!((c[0] - 0.4).abs() < 1e-5 && (c[3] - 1.0).abs() < 1e-5);
+            }
+        }
+    }
 }

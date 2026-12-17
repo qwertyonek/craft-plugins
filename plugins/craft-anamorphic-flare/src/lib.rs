@@ -1,3 +1,5 @@
+#![allow(clippy::too_many_arguments, clippy::needless_range_loop)] // Hot kernels use explicit indices.
+
 //! CraftAnamorphicFlare: Cinematic Hollywood anamorphic lens streaks & chromatic flare rays.
 //! Multi-pass separable sliding-window streak diffusion with specular highlight thresholding
 //! and cyan/blue/spectral chromatic prism aberration.
@@ -11,11 +13,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.anamorphic",
   "name": "Craft Anamorphic Flare",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Hollywood anamorphic optical lens streaks, specular flares & spectral rays.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "streak_length", "name": "Streak Length", "type": "slider", "default": 120.0, "min": 5.0, "max": 800.0, "sliderMax": 400.0, "decimals": 0},
     {"id": "angle", "name": "Streak Angle", "type": "angle", "default": 0.0},
     {"id": "threshold", "name": "Highlight Threshold", "type": "slider", "default": 0.70, "min": 0.0, "max": 1.5, "sliderMax": 1.0, "decimals": 2},
@@ -78,11 +80,17 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
-    render_frame(px_slice, width as usize, height as usize, p_slice, time, scale)
+    render_frame(
+        px_slice,
+        width as usize,
+        height as usize,
+        p_slice,
+        time,
+        scale,
+    )
 }
 
 pub fn render_frame(
@@ -168,21 +176,18 @@ fn render_flare_zero_alloc(
     custom_tint: [f32; 4],
     streak_only: bool,
 ) {
-    let total_pixels = w * h;
-
     // Use 2x downscaled processing buffer for ultra-long cinema streaks (up to 800px) with zero frame drops
-    let dw = (w + 1) / 2;
-    let dh = (h + 1) / 2;
+    let dw = w.div_ceil(2);
+    let dh = h.div_ceil(2);
     let down_pixels = dw * dh;
 
     SCRATCH.with(|s| {
         let mut scratch = s.borrow_mut();
-        if scratch.len() < down_pixels * 3 {
-            scratch.resize(down_pixels * 3, [0.0; 4]);
+        if scratch.len() < down_pixels * 2 {
+            scratch.resize(down_pixels * 2, [0.0; 4]);
         }
 
-        let (down_bright, rest) = scratch.split_at_mut(down_pixels);
-        let (down_streak, down_temp) = rest.split_at_mut(down_pixels);
+        let (down_bright, down_streak) = scratch.split_at_mut(down_pixels);
 
         // 1. Downsample & Extract Specular Highlights above threshold
         let inv_knee = 1.0 / (0.2f32).max(1e-4);
@@ -198,13 +203,10 @@ fn render_flare_zero_alloc(
 
                 if luma > threshold {
                     // Soft knee highlight curve
-                    let factor = ((luma - threshold) * inv_knee).min(1.0) * (luma - threshold + 0.2);
-                    down_bright[d_row + dx] = [
-                        c[0] * factor,
-                        c[1] * factor,
-                        c[2] * factor,
-                        c[3] * factor,
-                    ];
+                    let factor =
+                        ((luma - threshold) * inv_knee).min(1.0) * (luma - threshold + 0.2);
+                    down_bright[d_row + dx] =
+                        [c[0] * factor, c[1] * factor, c[2] * factor, c[3] * factor];
                 } else {
                     down_bright[d_row + dx] = [0.0; 4];
                 }
@@ -215,9 +217,10 @@ fn render_flare_zero_alloc(
         // Octave 1: Sharp Core streak
         // Octave 2: Main body streak
         // Octave 3: Ultra-wide cinema horizontal trail
-        let rad1 = ((length * 0.15) as usize).clamp(1, dw - 1);
-        let rad2 = ((length * 0.45) as usize).clamp(1, dw - 1);
-        let rad3 = ((length * 1.00) as usize).clamp(1, dw - 1);
+        let max_radius = dw.max(2) - 1;
+        let rad1 = ((length * 0.15) as usize).clamp(1, max_radius);
+        let rad2 = ((length * 0.45) as usize).clamp(1, max_radius);
+        let rad3 = ((length * 1.00) as usize).clamp(1, max_radius);
 
         down_streak.fill([0.0; 4]);
 
@@ -226,14 +229,22 @@ fn render_flare_zero_alloc(
 
         if is_pure_horizontal {
             // High-speed O(1) separable horizontal running sum passes
-            apply_fast_horizontal_streak(down_bright, down_streak, down_temp, dw, dh, rad1, 0.45);
-            apply_fast_horizontal_streak(down_bright, down_streak, down_temp, dw, dh, rad2, 0.35);
-            apply_fast_horizontal_streak(down_bright, down_streak, down_temp, dw, dh, rad3, 0.20);
+            apply_fast_horizontal_streak(down_bright, down_streak, dw, dh, rad1, 0.45);
+            apply_fast_horizontal_streak(down_bright, down_streak, dw, dh, rad2, 0.35);
+            apply_fast_horizontal_streak(down_bright, down_streak, dw, dh, rad3, 0.20);
         } else {
             // Directional angled streak
             let dir_x = angle_rad.cos();
             let dir_y = angle_rad.sin();
-            apply_angled_directional_streak(down_bright, down_streak, dw, dh, dir_x, dir_y, length * 0.5);
+            apply_angled_directional_streak(
+                down_bright,
+                down_streak,
+                dw,
+                dh,
+                dir_x,
+                dir_y,
+                length * 0.5,
+            );
         }
 
         // 3. Tint Palette & Spectral Chromatic Dispersion
@@ -241,7 +252,7 @@ fn render_flare_zero_alloc(
             0 => (0.15, 0.65, 1.25), // Sci-Fi Cyan / Blue (Cooke Anamorphic)
             1 => (1.25, 0.85, 0.25), // Warm Gold / Amber (Panavision)
             3 => (custom_tint[0], custom_tint[1], custom_tint[2]),
-            _ => (1.0, 1.0, 1.0),    // Spectral Prism Rainbow
+            _ => (1.0, 1.0, 1.0), // Spectral Prism Rainbow
         };
 
         let has_chroma = chroma > 0.1 || color_mode == 2;
@@ -280,19 +291,25 @@ fn render_flare_zero_alloc(
                 let w01 = wx0 * wy;
                 let w11 = wx * wy;
 
-                let flare_g = (p00[1] * w00 + p10[1] * w10 + p01[1] * w01 + p11[1] * w11) * intensity;
+                let flare_g =
+                    (p00[1] * w00 + p10[1] * w10 + p01[1] * w01 + p11[1] * w11) * intensity;
 
                 let (flare_r, flare_b) = if has_chroma {
                     // Sample Red shifted outward, Blue shifted inward (optical prism)
                     let rx0 = (fx + chroma_shift).floor() as usize;
                     let rx0_c = rx0.min(max_dx);
-                    let bx0 = if fx >= chroma_shift { (fx - chroma_shift).floor() as usize } else { 0 };
+                    let bx0 = if fx >= chroma_shift {
+                        (fx - chroma_shift).floor() as usize
+                    } else {
+                        0
+                    };
 
                     let pr = unsafe { *streak_ptr.add(row_d0 + rx0_c) };
                     let pb = unsafe { *streak_ptr.add(row_d0 + bx0) };
                     (pr[0] * intensity, pb[2] * intensity)
                 } else {
-                    let flare_monolith = (p00[0] * w00 + p10[0] * w10 + p01[0] * w01 + p11[0] * w11) * intensity;
+                    let flare_monolith =
+                        (p00[0] * w00 + p10[0] * w10 + p01[0] * w01 + p11[0] * w11) * intensity;
                     (flare_monolith, flare_monolith)
                 };
 
@@ -322,7 +339,6 @@ fn render_flare_zero_alloc(
 fn apply_fast_horizontal_streak(
     src: &[[f32; 4]],
     dst_accum: &mut [[f32; 4]],
-    temp: &mut [[f32; 4]],
     w: usize,
     h: usize,
     r: usize,
@@ -354,7 +370,7 @@ fn apply_fast_horizontal_streak(
             d_accum_row[x][2] += sum_b * inv_diam;
             d_accum_row[x][3] += sum_a * inv_diam;
 
-            let left_idx = if x >= r { x - r } else { 0 };
+            let left_idx = x.saturating_sub(r);
             let right_idx = (x + r + 1).min(w - 1);
 
             let p_left = s_row[left_idx];
@@ -407,5 +423,54 @@ fn apply_angled_directional_streak(
             dst_row[x][2] += acc[2] * inv_steps * 0.5;
             dst_row[x][3] += acc[3] * inv_steps * 0.5;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn params(intensity: f64, streak_only: f64) -> [f64; 12] {
+        [
+            0.0,
+            120.0,
+            0.0,
+            0.7,
+            intensity,
+            12.0,
+            0.0,
+            0.25,
+            0.65,
+            1.0,
+            1.0,
+            streak_only,
+        ]
+    }
+
+    #[test]
+    fn zero_intensity_is_identity_or_clears_streak_only() {
+        let mut pixels = [[0.2, 0.4, 0.6, 0.8]; 4];
+        let before = pixels;
+        assert_eq!(
+            render_frame(&mut pixels, 2, 2, &params(0.0, 0.0), 0.0, 1.0),
+            0
+        );
+        assert_eq!(pixels, before);
+
+        assert_eq!(
+            render_frame(&mut pixels, 2, 2, &params(0.0, 1.0), 0.0, 1.0),
+            0
+        );
+        assert_eq!(pixels, [[0.0; 4]; 4]);
+    }
+
+    #[test]
+    fn single_pixel_frame_is_safe() {
+        let mut pixel = [[1.0, 1.0, 1.0, 1.0]];
+        assert_eq!(
+            render_frame(&mut pixel, 1, 1, &params(1.0, 0.0), 0.0, 1.0),
+            0
+        );
+        assert!(pixel[0].iter().all(|c| c.is_finite()));
     }
 }

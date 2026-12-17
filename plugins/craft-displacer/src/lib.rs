@@ -10,11 +10,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.displacer",
   "name": "Craft Displacer",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Glass refraction, fluid turbulence displacement & chromatic warp.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "amount_x", "name": "Max Displace X", "type": "slider", "default": 25.0, "min": -200.0, "max": 200.0, "sliderMax": 100.0, "decimals": 1},
     {"id": "amount_y", "name": "Max Displace Y", "type": "slider", "default": 25.0, "min": -200.0, "max": 200.0, "sliderMax": 100.0, "decimals": 1},
     {"id": "mode", "name": "Displacement Source", "type": "popup", "options": ["Luminance Gradients (Glass/Refract)", "Procedural Fluid Turbulence", "Radial Ripple / Shockwave"], "default": 0},
@@ -78,11 +78,17 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
-    render_frame(px_slice, width as usize, height as usize, p_slice, time, scale)
+    render_frame(
+        px_slice,
+        width as usize,
+        height as usize,
+        p_slice,
+        time,
+        scale,
+    )
 }
 
 pub fn render_frame(
@@ -122,7 +128,11 @@ pub fn render_frame(
     } else {
         ((w as f32) * 0.5, (h as f32) * 0.5)
     };
-    let wrap_mode = if p.len() >= 11 { p[10].round() as u32 } else { 0 };
+    let wrap_mode = if p.len() >= 11 {
+        p[10].round() as u32
+    } else {
+        0
+    };
 
     if amount_x.abs() < 1e-4 && amount_y.abs() < 1e-4 {
         return 0; // Identity passthrough
@@ -183,6 +193,7 @@ fn hash_noise_2d(x: f32, y: f32, z: f32) -> f32 {
     (1.0 - sy) * ix0 + sy * ix1
 }
 
+#[allow(clippy::too_many_arguments)] // Kernel arguments mirror the flat ABI parameters.
 fn render_displace_zero_alloc(
     px: &mut [[f32; 4]],
     w: usize,
@@ -238,10 +249,14 @@ fn render_displace_zero_alloc(
                             let x_prev = (x_f - delta).clamp(0.0, max_x as f32);
                             let x_next = (x_f + delta).clamp(0.0, max_x as f32);
 
-                            let luma_l = get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_prev, y_f));
-                            let luma_r = get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_next, y_f));
-                            let luma_u = get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_f, y_prev));
-                            let luma_d = get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_f, y_next));
+                            let luma_l =
+                                get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_prev, y_f));
+                            let luma_r =
+                                get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_next, y_f));
+                            let luma_u =
+                                get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_f, y_prev));
+                            let luma_d =
+                                get_luma(sample_clamped(src_ptr, w, max_x, max_y, x_f, y_next));
 
                             let dx = (luma_r - luma_l) * inv_2delta * 2.0;
                             let dy = (luma_d - luma_u) * inv_2delta * 2.0;
@@ -267,7 +282,9 @@ fn render_displace_zero_alloc(
                             let n_x = n1 + n2;
 
                             let m1 = hash_noise_2d(nx + 103.5, ny + 91.2, t_evol);
-                            let m2 = hash_noise_2d((nx + 103.5) * 2.1, (ny + 91.2) * 2.1, t_evol + 17.3) * 0.5;
+                            let m2 =
+                                hash_noise_2d((nx + 103.5) * 2.1, (ny + 91.2) * 2.1, t_evol + 17.3)
+                                    * 0.5;
                             let n_y = m1 + m2;
 
                             grads[row_idx + x] = [n_x * amount_x * 0.5, n_y * amount_y * 0.5];
@@ -320,7 +337,8 @@ fn render_displace_zero_alloc(
                         // Monolithic channel warp
                         let sx = x_f + disp[0];
                         let sy = y_f + disp[1];
-                        dst_row[x] = sample_bilinear_rgba(src_ptr, w, max_x, max_y, sx, sy, wrap_mode);
+                        dst_row[x] =
+                            sample_bilinear_rgba(src_ptr, w, max_x, max_y, sx, sy, wrap_mode);
                     } else {
                         // High-end Chromatic Dispersion split
                         let rx = x_f + disp[0] * (1.0 + chroma_factor);
@@ -332,16 +350,14 @@ fn render_displace_zero_alloc(
                         let bx = x_f + disp[0] * (1.0 - chroma_factor);
                         let by = y_f + disp[1] * (1.0 - chroma_factor);
 
-                        let samp_r = sample_bilinear_rgba(src_ptr, w, max_x, max_y, rx, ry, wrap_mode);
-                        let samp_g = sample_bilinear_rgba(src_ptr, w, max_x, max_y, gx, gy, wrap_mode);
-                        let samp_b = sample_bilinear_rgba(src_ptr, w, max_x, max_y, bx, by, wrap_mode);
+                        let samp_r =
+                            sample_bilinear_rgba(src_ptr, w, max_x, max_y, rx, ry, wrap_mode);
+                        let samp_g =
+                            sample_bilinear_rgba(src_ptr, w, max_x, max_y, gx, gy, wrap_mode);
+                        let samp_b =
+                            sample_bilinear_rgba(src_ptr, w, max_x, max_y, bx, by, wrap_mode);
 
-                        dst_row[x] = [
-                            samp_r[0],
-                            samp_g[1],
-                            samp_b[2],
-                            samp_g[3],
-                        ];
+                        dst_row[x] = [samp_r[0], samp_g[1], samp_b[2], samp_g[3]];
                     }
                 }
             }
@@ -412,13 +428,21 @@ fn sample_bilinear_rgba(
             0 => {
                 let m = (max_val * 2) as i32;
                 let mut c = coord % m;
-                if c < 0 { c += m; }
-                if c > max_val as i32 { c = m - c; }
+                if c < 0 {
+                    c += m;
+                }
+                if c > max_val as i32 {
+                    c = m - c;
+                }
                 Some(c as usize)
             }
             1 => Some(coord.clamp(0, max_val as i32) as usize),
             _ => {
-                if coord < 0 || coord > max_val as i32 { None } else { Some(coord as usize) }
+                if coord < 0 || coord > max_val as i32 {
+                    None
+                } else {
+                    Some(coord as usize)
+                }
             }
         }
     };
@@ -446,4 +470,36 @@ fn sample_bilinear_rgba(
         p00[2] * w00 + p10[2] * w10 + p01[2] * w01 + p11[2] * w11,
         p00[3] * w00 + p10[3] * w10 + p01[3] * w01 + p11[3] * w11,
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn params(amount: f64, mode: f64, wrap_mode: f64) -> [f64; 11] {
+        [
+            0.0, amount, amount, mode, 10.0, 0.0, 15.0, 2.0, 32.0, 32.0, wrap_mode,
+        ]
+    }
+
+    #[test]
+    fn zero_displacement_is_identity() {
+        let mut pixels = [[0.2, 0.4, 0.6, 0.8]; 16 * 16];
+        let before = pixels;
+        let p = params(0.0, 0.0, 0.0);
+        assert_eq!(render_frame(&mut pixels, 16, 16, &p, 1.0, 1.0), 0);
+        assert_eq!(pixels, before);
+    }
+
+    #[test]
+    fn constant_frame_stays_constant_in_all_modes_with_clamp() {
+        for mode in 0..=2 {
+            let mut pixels = [[0.4, 0.4, 0.4, 1.0]; 64 * 64];
+            let p = params(10.0, mode as f64, 1.0);
+            assert_eq!(render_frame(&mut pixels, 64, 64, &p, 1.0, 1.0), 0);
+            for c in pixels {
+                assert!((c[0] - 0.4).abs() < 1e-5 && (c[3] - 1.0).abs() < 1e-5);
+            }
+        }
+    }
 }

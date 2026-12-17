@@ -1,6 +1,6 @@
 [package]
 name = "craft-camera-shake"
-version = "1.0.0"
+version.workspace = true
 edition = "2024"
 authors = ["qwertyonek"]
 description = "Cinematic camera shake & procedural handheld organic motion for EffectCraft."

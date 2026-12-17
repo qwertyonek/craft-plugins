@@ -41,16 +41,17 @@
 
 | 插件名称 | 运行架构 | 体积 | 最新版本 | 直接下载 |
 | :--- | :---: | :---: | :---: | :--- |
-| **Craft Glow** | WASM API v1 | `32 KB` | `v1.0.0` | [⬇️ **下载 `craft_glow.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_glow.wasm) |
-| **Craft Chromatic** | WASM API v1 | `37 KB` | `v1.0.0` | [⬇️ **下载 `craft_chromatic.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_chromatic.wasm) |
-| **Craft Camera Shake** | WASM API v1 | `40 KB` | `v1.0.0` | [⬇️ **下载 `craft_camera_shake.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_camera_shake.wasm) |
-| **Craft Displacer** | WASM API v1 | `42 KB` | `v1.0.0` | [⬇️ **下载 `craft_displacer.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_displacer.wasm) |
-| **Craft Halftone & Dither** | WASM API v1 | `41 KB` | `v1.0.1` | [⬇️ **下载 `craft_halftone_dither.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_halftone_dither.wasm) |
-| **Craft VHS Glitch** | WASM API v1 | `42 KB` | `v1.0.0` | [⬇️ **下载 `craft_vhs_glitch.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_vhs_glitch.wasm) |
-| **Craft Pixel Sort** | WASM API v1 | `48 KB` | `v1.0.0` | [⬇️ **下载 `craft_pixel_sort.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_pixel_sort.wasm) |
-| **Craft Anamorphic Flare** | WASM API v1 | `39 KB` | `v1.0.0` | [⬇️ **下载 `craft_anamorphic_flare.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_anamorphic_flare.wasm) |
-| **Craft Motion Blur Curves** | WASM API v1 | `44 KB` | `v1.0.0` | [⬇️ **下载 `craft_motion_blur_curves.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_motion_blur_curves.wasm) |
-| **Craft Reveal** | WASM API v1 | `29 KB` | `v1.0.0` | [⬇️ **下载 `craft_reveal.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_reveal.wasm) |
+| **Craft Glow** | WASM API v1 | `32 KB` | `v1.2.0` | [⬇️ **下载 `craft_glow.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_glow.wasm) |
+| **Craft Chromatic** | WASM API v1 | `37 KB` | `v1.2.0` | [⬇️ **下载 `craft_chromatic.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_chromatic.wasm) |
+| **Craft Camera Shake** | WASM API v1 | `40 KB` | `v1.2.0` | [⬇️ **下载 `craft_camera_shake.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_camera_shake.wasm) |
+| **Craft Displacer** | WASM API v1 | `43 KB` | `v1.2.0` | [⬇️ **下载 `craft_displacer.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_displacer.wasm) |
+| **Craft Halftone & Dither** | WASM API v1 | `41 KB` | `v1.2.0` | [⬇️ **下载 `craft_halftone_dither.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_halftone_dither.wasm) |
+| **Craft VHS Glitch** | WASM API v1 | `42 KB` | `v1.2.0` | [⬇️ **下载 `craft_vhs_glitch.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_vhs_glitch.wasm) |
+| **Craft Pixel Sort** | WASM API v1 | `51 KB` | `v1.2.0` | [⬇️ **下载 `craft_pixel_sort.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_pixel_sort.wasm) |
+| **Craft Anamorphic Flare** | WASM API v1 | `39 KB` | `v1.2.0` | [⬇️ **下载 `craft_anamorphic_flare.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_anamorphic_flare.wasm) |
+| **Craft Motion Blur Curves** | WASM API v1 | `44 KB` | `v1.2.0` | [⬇️ **下载 `craft_motion_blur_curves.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_motion_blur_curves.wasm) |
+| **Craft Reveal** | WASM API v1 | `29 KB` | `v1.2.0` | [⬇️ **下载 `craft_reveal.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_reveal.wasm) |
+| **Craft Time Echo** | WASM API v1 | `34 KB` | `v1.2.0` | [⬇️ **下载 `craft_time_echo.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_time_echo.wasm) |
 
 ---
 
@@ -69,6 +70,7 @@
 | **`craft-anamorphic-flare`** | *Starglow / Anamorphic* | `by qwertyonek` | ✅ `已完成` | 好莱坞级宽银幕变形镜头横向光斑，3八度指数级扩散，光谱色散棱镜，科幻青蓝与暖金预设。 |
 | **`craft-motion-blur-curves`** | *Sapphire S_BlurMoCurves* | `by qwertyonek` | ✅ `已完成` | 弧形累积运动模糊 —— 方向、曲率、两端渐隐、线性/高斯/居中权重、8–64 采样、镜像/钳制/透明边缘、采样抖动。 |
 | **`craft-reveal`** | *Typewriter / Build* | `by qwertyonek` | ✅ `已完成` | 动画揭示与擦除，软边过渡，按行或按块量化（更像逐块构建），径向模式，以及跟随前沿的光标。 |
+| **`craft-time-echo`** | *Twixtor 风格轨迹* | `by qwertyonek` | 🧪 `单帧` | 弧形运动残影、居中帧混合、变速衰减与基于 tap budget 的降采样。仅使用当前帧；真正的光流插值需要宿主提供相邻帧。 |
 
 ---
 
@@ -94,6 +96,8 @@ flowchart LR
 - 像素数据按行优先格式排布为 **Premultiplied RGBA `f32`** (`[r, g, b, a]`)。
 - 通道值域通常为 `0.0` 至 `1.0`（在 32-bpc HDR 项目中可超过 `1.0`）。
 - 进行非线性运算前需逆预乘：`rgb = c[0..3] / a`，运算完成后写回前重新预乘：`c[0..3] = rgb * a`。
+
+> **Craft Time Echo 范围：** EffectCraft API v1 仅提供一个帧。Time Echo 沿指定路径生成运动残影与居中混合，不执行相邻帧之间的光流插值。
 
 ---
 
@@ -136,6 +140,19 @@ cargo build --release --target wasm32-unknown-unknown
 ```text
 target/wasm32-unknown-unknown/release/*.wasm
 ```
+
+### 校验与测试
+
+```bash
+python3 scripts/verify_manifests.py
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+### 随附脚本（实验性）
+
+`scripts/Craft Composer.jsx` 是用于图层对齐、错峰、表达式与排版预设的独立 ScriptUI 面板。它依赖特定的 `app.run` 命令，不包含在 WASM 构建测试中；发布前请在 EffectCraft 内验证。
 
 ---
 

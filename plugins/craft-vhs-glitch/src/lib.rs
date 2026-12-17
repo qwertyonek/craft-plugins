@@ -1,3 +1,5 @@
+#![allow(clippy::too_many_arguments, clippy::needless_range_loop)] // Hot kernels use explicit indices.
+
 //! CraftVHSGlitch: Authentic analog VHS tape damage & NTSC retro glitch suite.
 //! Horizontal scanline tape drift, head tracking noise, YIQ/chroma phase smear, tape grain,
 //! 2D analog tape defocus blur (O(1) separable box blur), and soft-blended dropout flares.
@@ -11,11 +13,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.vhs",
   "name": "Craft VHS Glitch",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Authentic analog VHS tape damage, tracking noise, scanline drift, tape blur & chroma bleed.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "tape_blur", "name": "Tape Defocus Blur", "type": "slider", "default": 2.0, "min": 0.0, "max": 25.0, "sliderMax": 15.0, "decimals": 1},
     {"id": "tape_drift", "name": "Horizontal Tape Drift", "type": "slider", "default": 6.0, "min": 0.0, "max": 50.0, "sliderMax": 25.0, "decimals": 1},
     {"id": "tracking_noise", "name": "Tracking Noise Bar", "type": "slider", "default": 0.35, "min": 0.0, "max": 1.0, "sliderMax": 1.0, "decimals": 2},
@@ -80,11 +82,17 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
-    render_frame(px_slice, width as usize, height as usize, p_slice, time, scale)
+    render_frame(
+        px_slice,
+        width as usize,
+        height as usize,
+        p_slice,
+        time,
+        scale,
+    )
 }
 
 pub fn render_frame(
@@ -121,8 +129,16 @@ pub fn render_frame(
     let tape_grain = (p[6] as f32).clamp(0.0, 1.0);
     let interlacing = (p[7] as f32).clamp(0.0, 1.0);
     let dropouts = (p[8] as f32).clamp(0.0, 1.0);
-    let dropout_softness = if p.len() >= 10 { (p[9] as f32).clamp(0.0, 1.0) } else { 0.6 };
-    let color_grade = if p.len() >= 11 { p[10].round() as u32 } else { 0 };
+    let dropout_softness = if p.len() >= 10 {
+        (p[9] as f32).clamp(0.0, 1.0)
+    } else {
+        0.6
+    };
+    let color_grade = if p.len() >= 11 {
+        p[10].round() as u32
+    } else {
+        0
+    };
 
     render_vhs_zero_alloc(
         px,
@@ -155,9 +171,8 @@ fn hash_noise_1d(n: u32) -> f32 {
 
 #[inline(always)]
 fn hash_noise_2d(x: u32, y: u32, seed: u32) -> f32 {
-    let mut n = x.wrapping_mul(0x374765a9)
-        ^ y.wrapping_mul(0x632be5ab)
-        ^ seed.wrapping_mul(0x8510369f);
+    let mut n =
+        x.wrapping_mul(0x374765a9) ^ y.wrapping_mul(0x632be5ab) ^ seed.wrapping_mul(0x8510369f);
     n = (n ^ (n >> 15)).wrapping_mul(0x7feb352d);
     ((n & 0xffff) as f32) * (1.0 / 65535.0)
 }
@@ -202,9 +217,9 @@ fn render_vhs_zero_alloc(
 
         // Color grade tint coefficients
         let (tint_r, tint_g, tint_b, saturation) = match color_grade {
-            1 => (1.05, 1.0, 0.92, 1.15), // Warm Home Video
+            1 => (1.05, 1.0, 0.92, 1.15),  // Warm Home Video
             2 => (0.85, 1.10, 1.25, 1.25), // Cyberpunk Cold Tape
-            3 => (1.00, 1.0, 1.00, 1.00), // Clean
+            3 => (1.00, 1.0, 1.00, 1.00),  // Clean
             _ => (1.02, 0.98, 0.94, 1.10), // Authentic 1980s NTSC
         };
 
@@ -217,7 +232,8 @@ fn render_vhs_zero_alloc(
             let line_seed = (y as u32).wrapping_mul(1983) ^ time_seed;
             let line_jitter = (hash_noise_1d(line_seed) - 0.5) * 2.0;
 
-            let tape_wave = ((y_f * 0.015 + t_f * 2.5).sin() + (y_f * 0.004 - t_f * 1.2).cos()) * 0.5;
+            let tape_wave =
+                ((y_f * 0.015 + t_f * 2.5).sin() + (y_f * 0.004 - t_f * 1.2).cos()) * 0.5;
             let mut scanline_shift = (line_jitter * 0.2 + tape_wave) * tape_drift;
 
             // 2. Tracking noise bar displacement and snow
@@ -287,7 +303,8 @@ fn render_vhs_zero_alloc(
 
                 // 5. Analog Tape Grain (subtle high-frequency noise)
                 if tape_grain > 0.001 {
-                    let grain = (hash_noise_2d(x as u32, y as u32, time_seed) - 0.5) * tape_grain * 0.35;
+                    let grain =
+                        (hash_noise_2d(x as u32, y as u32, time_seed) - 0.5) * tape_grain * 0.35;
                     r = (r + grain).clamp(0.0, 1.0);
                     g = (g + grain).clamp(0.0, 1.0);
                     b = (b + grain).clamp(0.0, 1.0);
@@ -310,7 +327,8 @@ fn render_vhs_zero_alloc(
                     let spark = hash_noise_1d((x as u32) ^ time_seed);
                     if spark > 0.4 {
                         let spark_strength = (spark - 0.4) * 1.66 * dropout_brightness;
-                        let blend = (spark_strength * (1.0 - dropout_softness * 0.5)).clamp(0.0, 1.0);
+                        let blend =
+                            (spark_strength * (1.0 - dropout_softness * 0.5)).clamp(0.0, 1.0);
                         r = r * (1.0 - blend) + 0.95 * blend;
                         g = g * (1.0 - blend) + 0.95 * blend;
                         b = b * (1.0 - blend) + 0.98 * blend;
@@ -369,7 +387,7 @@ fn apply_separable_box_blur_2d(px: &mut [[f32; 4]], w: usize, h: usize, r: usize
                     sum_a * inv_diam_h,
                 ];
 
-                let left_idx = if x >= r { x - r } else { 0 };
+                let left_idx = x.saturating_sub(r);
                 let right_idx = (x + r + 1).min(w - 1);
 
                 let p_left = src_row[left_idx];
@@ -406,7 +424,7 @@ fn apply_separable_box_blur_2d(px: &mut [[f32; 4]], w: usize, h: usize, r: usize
                     sum_a * inv_diam_v,
                 ];
 
-                let top_y = if y >= r { y - r } else { 0 };
+                let top_y = y.saturating_sub(r);
                 let bot_y = (y + r + 1).min(h - 1);
 
                 let p_top = temp[top_y * w + x];
@@ -458,5 +476,33 @@ fn sample_bilinear(
             p00[2] * w00 + p10[2] * w10 + p01[2] * w01 + p11[2] * w11,
             p00[3] * w00 + p10[3] * w10 + p01[3] * w01 + p11[3] * w11,
         ]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn params(tape_blur: f64) -> [f64; 11] {
+        [0.0, tape_blur, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.6, 3.0]
+    }
+
+    #[test]
+    fn clean_settings_are_identity() {
+        let mut pixels = [[0.2, 0.4, 0.6, 0.8]; 16 * 16];
+        let before = pixels;
+        let p = params(0.0);
+        assert_eq!(render_frame(&mut pixels, 16, 16, &p, 1.0, 1.0), 0);
+        assert_eq!(pixels, before);
+    }
+
+    #[test]
+    fn tape_blur_keeps_constant_frame_constant() {
+        let mut pixels = [[0.4, 0.4, 0.4, 1.0]; 16 * 16];
+        let p = params(3.0);
+        assert_eq!(render_frame(&mut pixels, 16, 16, &p, 1.0, 1.0), 0);
+        for c in pixels {
+            assert!((c[0] - 0.4).abs() < 1e-5 && (c[3] - 1.0).abs() < 1e-5);
+        }
     }
 }

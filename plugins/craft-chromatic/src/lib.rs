@@ -1,3 +1,5 @@
+#![allow(clippy::too_many_arguments)] // Kernel arguments mirror the flat ABI parameters.
+
 //! CraftChromatic: High-performance optical lens dispersion and chromatic aberration.
 //! Zero-allocation subpixel bilinear sampling with radial lens falloff and directional prism modes.
 //!
@@ -10,11 +12,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.chromatic",
   "name": "Craft Chromatic",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Optical lens dispersion and RGB chromatic aberration.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "mode", "name": "Mode", "type": "popup", "options": ["Radial (Lens)", "Linear (Directional)"], "default": 0},
     {"id": "amount", "name": "Aberration Amount", "type": "slider", "default": 20.0, "min": -100.0, "max": 100.0, "sliderMax": 50.0, "decimals": 1},
     {"id": "angle", "name": "Angle", "type": "angle", "default": 0.0},
@@ -58,6 +60,9 @@ pub extern "C" fn ec_alloc(bytes: i32) -> i32 {
     })
 }
 
+/// # Safety
+/// `pixels` and `params` must point to valid, properly aligned memory ranges for the
+/// dimensions and `nparams` supplied by the host.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ec_render(
     pixels: i32,
@@ -80,13 +85,7 @@ pub unsafe extern "C" fn ec_render(
     render_frame(px, width as usize, height as usize, p, scale)
 }
 
-pub fn render_frame(
-    px: &mut [[f32; 4]],
-    w: usize,
-    h: usize,
-    p: &[f64],
-    scale: f64,
-) -> i32 {
+pub fn render_frame(px: &mut [[f32; 4]], w: usize, h: usize, p: &[f64], scale: f64) -> i32 {
     if p.len() < 12 || w == 0 || h == 0 {
         return 1;
     }
@@ -106,22 +105,16 @@ pub fn render_frame(
         p[11].clamp(0.0, 1.0) as f32,
     ];
 
-    if amount.abs() < 1e-4 && (tint[0] - 1.0).abs() < 1e-4 && (tint[1] - 1.0).abs() < 1e-4 && (tint[2] - 1.0).abs() < 1e-4 {
+    if amount.abs() < 1e-4
+        && (tint[0] - 1.0).abs() < 1e-4
+        && (tint[1] - 1.0).abs() < 1e-4
+        && (tint[2] - 1.0).abs() < 1e-4
+    {
         return 0;
     }
 
     render_chromatic_zero_alloc(
-        px,
-        w,
-        h,
-        mode,
-        amount,
-        angle,
-        center_x,
-        center_y,
-        falloff,
-        blur,
-        tint,
+        px, w, h, mode, amount, angle, center_x, center_y, falloff, blur, tint,
     );
 
     0
@@ -159,7 +152,9 @@ fn render_chromatic_zero_alloc(
             render_linear(px, src, w, h, dir_x, dir_y, blur, tint);
         } else {
             // Radial (Optical Lens) Mode
-            render_radial(px, src, w, h, amount, center_x, center_y, falloff, blur, tint);
+            render_radial(
+                px, src, w, h, amount, center_x, center_y, falloff, blur, tint,
+            );
         }
     });
 }

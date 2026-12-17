@@ -10,11 +10,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.glow",
   "name": "Craft Glow",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Physically accurate inverse-square glow with chromatic halo.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "radius", "name": "Radius", "type": "slider", "default": 50.0, "min": 1.0, "max": 500.0, "sliderMax": 200.0, "decimals": 1},
     {"id": "brightness", "name": "Brightness", "type": "slider", "default": 1.0, "min": 0.0, "max": 10.0, "sliderMax": 4.0, "decimals": 2},
     {"id": "threshold", "name": "Threshold", "type": "slider", "default": 20.0, "min": 0.0, "max": 100.0, "decimals": 1},
@@ -59,6 +59,9 @@ pub extern "C" fn ec_alloc(bytes: i32) -> i32 {
     })
 }
 
+/// # Safety
+/// `pixels` and `params` must point to valid, properly aligned memory ranges for the
+/// dimensions and `nparams` supplied by the host.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn ec_render(
     pixels: i32,
@@ -81,13 +84,7 @@ pub unsafe extern "C" fn ec_render(
     render_frame(px, width as usize, height as usize, p, scale)
 }
 
-pub fn render_frame(
-    px: &mut [[f32; 4]],
-    w: usize,
-    h: usize,
-    p: &[f64],
-    scale: f64,
-) -> i32 {
+pub fn render_frame(px: &mut [[f32; 4]], w: usize, h: usize, p: &[f64], scale: f64) -> i32 {
     if p.len() < 11 || w == 0 || h == 0 {
         return 1;
     }
@@ -117,23 +114,14 @@ pub fn render_frame(
     }
 
     render_glow_zero_alloc(
-        px,
-        w,
-        h,
-        radius,
-        brightness,
-        threshold,
-        smoothness,
-        falloff,
-        tint,
-        aberration,
-        glow_only,
+        px, w, h, radius, brightness, threshold, smoothness, falloff, tint, aberration, glow_only,
     );
 
     0
 }
 
 /// Zero-heap-allocation, single-buffer downsample & sparse direct bilinear reconstruction.
+#[allow(clippy::too_many_arguments)] // Kernel arguments mirror the flat ABI parameters.
 fn render_glow_zero_alloc(
     px: &mut [[f32; 4]],
     w: usize,
@@ -466,7 +454,7 @@ fn box_blur_o1(data: &mut [f32], temp: &mut [f32], w: usize, h: usize, r: usize)
             temp[out_idx + 3] = acc[3] * inv_window;
 
             let add_x = (x + r + 1).min(w - 1);
-            let sub_x = if x >= r { x - r } else { 0 };
+            let sub_x = x.saturating_sub(r);
 
             let add_idx = (row_offset + add_x) * 4;
             let sub_idx = (row_offset + sub_x) * 4;
@@ -505,7 +493,7 @@ fn box_blur_o1(data: &mut [f32], temp: &mut [f32], w: usize, h: usize, r: usize)
             data[out_idx + 3] = acc[3] * inv_window;
 
             let add_y = (y + r + 1).min(h - 1);
-            let sub_y = if y >= r { y - r } else { 0 };
+            let sub_y = y.saturating_sub(r);
 
             let add_idx = (add_y * w + x) * 4;
             let sub_idx = (sub_y * w + x) * 4;
@@ -538,7 +526,7 @@ mod tests {
             20.0f64, // threshold
             30.0f64, // smoothness
             1.8f64,  // falloff
-            1.0f64, 1.0f64, 1.0f64, 1.0f64, // tint
+            1.0f64, 1.0f64, 1.0f64, 1.0f64,  // tint
             15.0f64, // aberration
             0.0f64,  // glow_only
         ];

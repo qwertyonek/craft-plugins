@@ -10,11 +10,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.halftone",
   "name": "Craft Halftone & Dither",
   "category": "by qwertyonek",
-  "version": "1.0.1",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Retro ordered dithering, CMYK newspaper halftone dots & arcade palettes.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.1 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "mode", "name": "Effect Mode", "type": "popup", "options": ["Ordered Dither (Bayer 8x8)", "Ordered Dither (Bayer 4x4)", "CMYK Newspaper Halftone Dots", "Mono Halftone Circles"], "default": 0},
     {"id": "palette", "name": "Color Palette", "type": "popup", "options": ["Full Color (RGB Dither)", "Monochrome 1-Bit (B&W)", "GameBoy Classic (4-Green)", "CGA Mode 1 (Cyan/Magenta)", "Cyberpunk Neon (4-Color)"], "default": 0},
     {"id": "cell_size", "name": "Pixel / Dot Size", "type": "slider", "default": 4.0, "min": 1.0, "max": 32.0, "sliderMax": 16.0, "decimals": 0},
@@ -75,11 +75,17 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
-    render_frame(px_slice, width as usize, height as usize, p_slice, time, scale)
+    render_frame(
+        px_slice,
+        width as usize,
+        height as usize,
+        p_slice,
+        time,
+        scale,
+    )
 }
 
 pub fn render_frame(
@@ -118,16 +124,7 @@ pub fn render_frame(
     }
 
     render_dither_zero_alloc(
-        px,
-        w,
-        h,
-        mode,
-        palette,
-        cell_size,
-        angle_deg,
-        contrast,
-        spread,
-        blend,
+        px, w, h, mode, palette, cell_size, angle_deg, contrast, spread, blend,
     );
 
     0
@@ -165,18 +162,18 @@ const PALETTE_GAMEBOY: [[f32; 3]; 4] = [
 
 // CGA Mode 1 palette
 const PALETTE_CGA: [[f32; 3]; 4] = [
-    [0.0, 0.0, 0.0],       // Black
-    [0.333, 1.0, 1.0],     // Cyan
-    [1.0, 0.333, 1.0],     // Magenta
-    [1.0, 1.0, 1.0],       // White
+    [0.0, 0.0, 0.0],   // Black
+    [0.333, 1.0, 1.0], // Cyan
+    [1.0, 0.333, 1.0], // Magenta
+    [1.0, 1.0, 1.0],   // White
 ];
 
 // Cyberpunk Neon 4-color palette
 const PALETTE_CYBERPUNK: [[f32; 3]; 4] = [
-    [0.05, 0.02, 0.12],    // Deep midnight purple
-    [0.98, 0.08, 0.52],    // Neon pink
-    [0.05, 0.90, 0.95],    // Neon cyan
-    [0.98, 0.95, 0.20],    // Acid yellow
+    [0.05, 0.02, 0.12], // Deep midnight purple
+    [0.98, 0.08, 0.52], // Neon pink
+    [0.05, 0.90, 0.95], // Neon cyan
+    [0.98, 0.95, 0.20], // Acid yellow
 ];
 
 #[inline(always)]
@@ -198,6 +195,7 @@ fn quantize_palette_closest(rgb: [f32; 3], pal: &[[f32; 3]]) -> [f32; 3] {
     pal[best_idx]
 }
 
+#[allow(clippy::too_many_arguments)] // Kernel arguments mirror the flat ABI parameters.
 fn render_dither_zero_alloc(
     px: &mut [[f32; 4]],
     w: usize,
@@ -245,9 +243,8 @@ fn render_dither_zero_alloc(
                 let b_lin = orig[2] * inv_a;
 
                 // Contrast adjust
-                let apply_contrast = |c: f32| -> f32 {
-                    (((c - 0.5) * contrast) + 0.5).clamp(0.0, 1.0)
-                };
+                let apply_contrast =
+                    |c: f32| -> f32 { (((c - 0.5) * contrast) + 0.5).clamp(0.0, 1.0) };
 
                 let r_c = apply_contrast(r_lin);
                 let g_c = apply_contrast(g_lin);
@@ -276,7 +273,11 @@ fn render_dither_zero_alloc(
                         match palette {
                             1 => {
                                 // 1-bit Black & White
-                                let v = if luma_c + dither_shift > 0.5 { 1.0 } else { 0.0 };
+                                let v = if luma_c + dither_shift > 0.5 {
+                                    1.0
+                                } else {
+                                    0.0
+                                };
                                 [v, v, v]
                             }
                             2 => {
@@ -374,9 +375,12 @@ fn render_dither_zero_alloc(
                 };
 
                 // Premultiply and interpolate blend
-                let final_r = (orig[0] * (1.0 - blend) + (out_rgb[0] * alpha) * blend).clamp(0.0, 1.0);
-                let final_g = (orig[1] * (1.0 - blend) + (out_rgb[1] * alpha) * blend).clamp(0.0, 1.0);
-                let final_b = (orig[2] * (1.0 - blend) + (out_rgb[2] * alpha) * blend).clamp(0.0, 1.0);
+                let final_r =
+                    (orig[0] * (1.0 - blend) + (out_rgb[0] * alpha) * blend).clamp(0.0, 1.0);
+                let final_g =
+                    (orig[1] * (1.0 - blend) + (out_rgb[1] * alpha) * blend).clamp(0.0, 1.0);
+                let final_b =
+                    (orig[2] * (1.0 - blend) + (out_rgb[2] * alpha) * blend).clamp(0.0, 1.0);
 
                 dst_row[x] = [final_r, final_g, final_b, alpha];
             }
@@ -429,8 +433,14 @@ mod tests {
         for mode in [2.0, 3.0] {
             for angle in [0.0, 15.0, 45.0, 75.0, 135.0, 200.0] {
                 let (l, r) = half_means(&render(mode, angle));
-                assert!(l > 0.02, "mode {mode} angle {angle}: left half is blank ({l})");
-                assert!(r > 0.02, "mode {mode} angle {angle}: right half is blank ({r})");
+                assert!(
+                    l > 0.02,
+                    "mode {mode} angle {angle}: left half is blank ({l})"
+                );
+                assert!(
+                    r > 0.02,
+                    "mode {mode} angle {angle}: right half is blank ({r})"
+                );
                 let delta = (l - r).abs();
                 assert!(
                     delta < 0.02,

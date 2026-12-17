@@ -21,11 +21,11 @@ const MANIFEST: &str = r#"{
   "id": "org.craftplugins.motionblurcurves",
   "name": "Craft Motion Blur Curves",
   "category": "by qwertyonek",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "qwertyonek",
   "description": "Curved accumulation motion blur: arc, taper, falloff and sample control.",
   "params": [
-    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.0.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
+    {"id": "about", "name": "Author", "type": "popup", "options": ["CraftPlugins by qwertyonek", "v1.2.0 (High Performance)", "github.com/qwertyonek/craft-plugins"], "default": 0},
     {"id": "length", "name": "Blur Length (px)", "type": "slider", "default": 24.0, "min": 0.0, "max": 400.0, "sliderMax": 120.0, "decimals": 1},
     {"id": "direction", "name": "Direction", "type": "angle", "default": 0.0},
     {"id": "curvature", "name": "Curvature", "type": "slider", "default": 0.0, "min": -3.0, "max": 3.0, "sliderMax": 2.0, "decimals": 2},
@@ -94,9 +94,8 @@ pub extern "C" fn ec_render(
         std::slice::from_raw_parts_mut(pixels as *mut [f32; 4], (width * height) as usize)
     };
 
-    let p_slice: &[f64] = unsafe {
-        std::slice::from_raw_parts(params as *const f64, nparams as usize)
-    };
+    let p_slice: &[f64] =
+        unsafe { std::slice::from_raw_parts(params as *const f64, nparams as usize) };
 
     render_frame(
         px_slice,
@@ -238,6 +237,7 @@ pub fn render_frame(
 }
 
 /// Arc offsets and normalised weights for `samples` taps.
+#[allow(clippy::too_many_arguments)] // Kernel arguments mirror the flat ABI parameters.
 fn build_kernel(
     offsets: &mut [(f32, f32)],
     weights: &mut [f32],
@@ -284,6 +284,7 @@ fn build_kernel(
 }
 
 /// Gather `src` along the precomputed taps into `dst`. Both slices are the same size.
+#[allow(clippy::too_many_arguments)] // Kernel arguments mirror the flat ABI parameters.
 fn blur(
     src: &[[f32; 4]],
     dst: &mut [[f32; 4]],
@@ -344,12 +345,7 @@ fn blur(
                             (tx + 1, ty + 1, fx * fy),
                         ];
                         for (px_x, px_y, tw) in taps {
-                            if tw <= 0.0
-                                || px_x < 0
-                                || px_y < 0
-                                || px_x > max_x
-                                || px_y > max_y
-                            {
+                            if tw <= 0.0 || px_x < 0 || px_y < 0 || px_x > max_x || px_y > max_y {
                                 continue;
                             }
                             let s = src[px_y as usize * w + px_x as usize];
@@ -423,12 +419,7 @@ fn downscale(
                     acc[3] += s[3];
                 }
             }
-            dst[by * bw + bx] = [
-                acc[0] * inv,
-                acc[1] * inv,
-                acc[2] * inv,
-                acc[3] * inv,
-            ];
+            dst[by * bw + bx] = [acc[0] * inv, acc[1] * inv, acc[2] * inv, acc[3] * inv];
         }
     }
 }

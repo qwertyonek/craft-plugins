@@ -41,16 +41,17 @@
 
 | Плагин | Архитектура | Размер | Версия | Прямая ссылка |
 | :--- | :---: | :---: | :---: | :--- |
-| **Craft Glow** | WASM API v1 | `32 KB` | `v1.0.0` | [⬇️ **Скачать `craft_glow.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_glow.wasm) |
-| **Craft Chromatic** | WASM API v1 | `37 KB` | `v1.0.0` | [⬇️ **Скачать `craft_chromatic.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_chromatic.wasm) |
-| **Craft Camera Shake** | WASM API v1 | `40 KB` | `v1.0.0` | [⬇️ **Скачать `craft_camera_shake.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_camera_shake.wasm) |
-| **Craft Displacer** | WASM API v1 | `42 KB` | `v1.0.0` | [⬇️ **Скачать `craft_displacer.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_displacer.wasm) |
-| **Craft Halftone & Dither** | WASM API v1 | `41 KB` | `v1.0.1` | [⬇️ **Скачать `craft_halftone_dither.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_halftone_dither.wasm) |
-| **Craft VHS Glitch** | WASM API v1 | `42 KB` | `v1.0.0` | [⬇️ **Скачать `craft_vhs_glitch.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_vhs_glitch.wasm) |
-| **Craft Pixel Sort** | WASM API v1 | `48 KB` | `v1.0.0` | [⬇️ **Скачать `craft_pixel_sort.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_pixel_sort.wasm) |
-| **Craft Anamorphic Flare** | WASM API v1 | `39 KB` | `v1.0.0` | [⬇️ **Скачать `craft_anamorphic_flare.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_anamorphic_flare.wasm) |
-| **Craft Motion Blur Curves** | WASM API v1 | `44 KB` | `v1.0.0` | [⬇️ **Скачать `craft_motion_blur_curves.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_motion_blur_curves.wasm) |
-| **Craft Reveal** | WASM API v1 | `29 KB` | `v1.0.0` | [⬇️ **Скачать `craft_reveal.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_reveal.wasm) |
+| **Craft Glow** | WASM API v1 | `32 KB` | `v1.2.0` | [⬇️ **Скачать `craft_glow.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_glow.wasm) |
+| **Craft Chromatic** | WASM API v1 | `37 KB` | `v1.2.0` | [⬇️ **Скачать `craft_chromatic.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_chromatic.wasm) |
+| **Craft Camera Shake** | WASM API v1 | `40 KB` | `v1.2.0` | [⬇️ **Скачать `craft_camera_shake.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_camera_shake.wasm) |
+| **Craft Displacer** | WASM API v1 | `43 KB` | `v1.2.0` | [⬇️ **Скачать `craft_displacer.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_displacer.wasm) |
+| **Craft Halftone & Dither** | WASM API v1 | `41 KB` | `v1.2.0` | [⬇️ **Скачать `craft_halftone_dither.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_halftone_dither.wasm) |
+| **Craft VHS Glitch** | WASM API v1 | `42 KB` | `v1.2.0` | [⬇️ **Скачать `craft_vhs_glitch.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_vhs_glitch.wasm) |
+| **Craft Pixel Sort** | WASM API v1 | `51 KB` | `v1.2.0` | [⬇️ **Скачать `craft_pixel_sort.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_pixel_sort.wasm) |
+| **Craft Anamorphic Flare** | WASM API v1 | `39 KB` | `v1.2.0` | [⬇️ **Скачать `craft_anamorphic_flare.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_anamorphic_flare.wasm) |
+| **Craft Motion Blur Curves** | WASM API v1 | `44 KB` | `v1.2.0` | [⬇️ **Скачать `craft_motion_blur_curves.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_motion_blur_curves.wasm) |
+| **Craft Reveal** | WASM API v1 | `29 KB` | `v1.2.0` | [⬇️ **Скачать `craft_reveal.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_reveal.wasm) |
+| **Craft Time Echo** | WASM API v1 | `34 KB` | `v1.2.0` | [⬇️ **Скачать `craft_time_echo.wasm`**](https://github.com/qwertyonek/craft-plugins/raw/main/dist/craft_time_echo.wasm) |
 
 ---
 
@@ -69,6 +70,7 @@
 | **`craft-anamorphic-flare`** | *Starglow / Anamorphic* | `by qwertyonek` | ✅ `Готов` | Голливудские анаморфотные горизонтальные лучи, 3-октавная экспоненциальная диффузия, спектральная дисперсия. |
 | **`craft-motion-blur-curves`** | *Sapphire S_BlurMoCurves* | `by qwertyonek` | ✅ `Готов` | Смаз по дуге: направление, кривизна, затухание к краям (taper), линейный/гауссов/центрованный вес, 8–64 сэмпла, зеркальный/зажимной/прозрачный край, джиттер сэмплов. |
 | **`craft-reveal`** | *Typewriter / Build* | `by qwertyonek` | ✅ `Готов` | Анимированное раскрытие и вайп с мягкой кромкой, построчное или блочное квантование (читается как сборка, а не вайп), радиальный режим и курсор на фронте. |
+| **`craft-time-echo`** | *Twixtor-style trails* | `by qwertyonek` | 🧪 `Single-frame` | Криволинейное motion-эхо, центрированное frame blending, speed-ramp затухание и downsample по tap budget. Работает с текущим кадром; для оптического потока нужен доступ к соседним кадрам. |
 
 ---
 
@@ -94,6 +96,8 @@ flowchart LR
 - Пиксели представлены как **Premultiplied RGBA `f32`** (`[r, g, b, a]`).
 - Диапазон каналов: от `0.0` до `1.0` (может превышать `1.0` в 32-bpc HDR композициях).
 - Для нелинейных расчетов пиксели разворачиваются (`rgb = c[0..3] / a`), а при сохранении снова домножаются на альфу (`c[0..3] = rgb * a`).
+
+> **Границы Craft Time Echo:** EffectCraft API v1 передаёт один кадр. Time Echo строит эхо и центрированное смешивание по заданной художником траектории, а не выполняет optical-flow интерполяцию между соседними кадрами.
 
 ---
 
@@ -136,6 +140,19 @@ cargo build --release --target wasm32-unknown-unknown
 ```text
 target/wasm32-unknown-unknown/release/*.wasm
 ```
+
+### Проверка и тесты
+
+```bash
+python3 scripts/verify_manifests.py
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+### Сопутствующий скрипт (экспериментально)
+
+`scripts/Craft Composer.jsx` — отдельная ScriptUI-панель для выравнивания, stagger, выражений и типографических пресетов. Она использует host-specific `app.run` и не покрывается WASM-сборкой; перед релизом проверяйте её внутри EffectCraft.
 
 ---
 
